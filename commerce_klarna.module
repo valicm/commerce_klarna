@@ -250,7 +250,7 @@ function commerce_klarna_submit_form_submit($payment_method, $pane_form, $pane_v
     }
     catch (Exception $error) {
       // Failed to add this article.
-      form_set_error('klarna', $error->getMessage()); 
+      form_set_error('klarna', utf8_encode($error->getMessage())); 
       return FALSE;
     }
   }
@@ -306,7 +306,7 @@ function commerce_klarna_submit_form_submit($payment_method, $pane_form, $pane_v
   }
   catch (Exception $error) {
     // Failed to add this address.
-    form_set_error('klarna', $error->getMessage()); 
+    form_set_error('klarna', utf8_encode($error->getMessage())); 
     return FALSE;
   }
   
@@ -362,7 +362,7 @@ function commerce_klarna_submit_form_submit($payment_method, $pane_form, $pane_v
     }
     catch (Exception $error) {
       // Failed to add this address.
-      form_set_error('klarna', $error->getMessage()); 
+      form_set_error('klarna', utf8_encode($error->getMessage())); 
       return FALSE;
     }
   }
@@ -431,12 +431,12 @@ function commerce_klarna_submit_form_submit($payment_method, $pane_form, $pane_v
     $transaction->status = COMMERCE_PAYMENT_STATUS_FAILURE;
     $message[] = t('The transaction failed failed during checkout. The user got notified about the error.');
     $message[] = t('Error code: %code', array('%code' => $error->getCode()));
-    $message[] = t('Message: %message', array('%message' => $error->getMessage()));
+    $message[] = t('Message: %message', array('%message' => utf8_encode($error->getMessage())));
     $transaction->message = implode('<br />', $message);
     commerce_payment_transaction_save($transaction);
      
     // Print the error to the user, and return false.
-    form_set_error('klarna', $error->getMessage()); 
+    form_set_error('klarna', utf8_encode($error->getMessage())); 
     return FALSE;
   }
 }
