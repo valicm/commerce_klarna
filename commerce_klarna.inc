@@ -18,7 +18,7 @@ require_once $path . '/transport/xmlrpc-3.0.0.beta/lib/xmlrpc_wrappers.inc';
  *  A settings array for our payment method.
  *  - estore_id: The id for our store.
  *  - secret: The shared secret for our store.
- *  - test_mode: Boolean indicating if the store is in test mode or not.
+ *  - live_mode: Boolean indicating if the store is in live mode or not.
  *
  * @return
  *  A Klarna object.
@@ -34,7 +34,7 @@ function commerce_klarna_init($settings) {
     KlarnaCountry::SE,
     KlarnaLanguage::SV,
     KlarnaCurrency::SEK,
-    $settings['test_mode'] ? Klarna::BETA : Klarna::LIVE
+    $settings['live_mode'] ? Klarna::LIVE : Klarna::BETA
   );
   
   return $klarna;

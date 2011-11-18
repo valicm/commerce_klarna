@@ -50,6 +50,11 @@ function commerce_klarna_commerce_payment_method_info() {
  *   A renderable form array.
  */
 function commerce_klarna_settings_form($settings = NULL) {
+  // Normalize settings.
+  $settings['estore_id'] = isset($settings['estore_id']) ? $settings['estore_id'] : '';
+  $settings['secret'] = isset($settings['secret']) ? $settings['secret'] : '';
+  $settings['live_mode'] = isset($settings['live_mode']) ? $settings['live_mode'] : 0;
+
   $form['estore_id'] = array(
     '#type' => 'textfield',
     '#title' => t('E-store ID'),
@@ -62,11 +67,11 @@ function commerce_klarna_settings_form($settings = NULL) {
     '#default_value' => $settings['secret'],
     '#required' => TRUE,
   );
-  $form['test_mode'] = array(
+  $form['live_mode'] = array(
     '#type' => 'checkbox',
-    '#title' => t('Test mode'),
-    '#default_value' => $settings['test_mode'],
-    '#description' => t(' Indicates if invoices should be created in test mode or not.'),
+    '#title' => t('Live mode'),
+    '#default_value' => $settings['live_mode'],
+    '#description' => t("Check this box when your store has been switched to live mode."),
   );
 
   return $form;
@@ -91,7 +96,6 @@ function commerce_klarna_submit_form($payment_method, $pane_values, $checkout_pa
   $form['klarna'] = array(
     '#type' => 'fieldset',
     '#description' => l(t('Terms & conditions'), '#', array('attributes' => array('id' => 'klarna-invoice-terms'))),
-    '#prefix' => $payment_method['settings']['test_mode'] ? t('Klarna is currently in test mode. The invoice will be created as a test.') : '',
   );
   // Attach the javascript in order to open the invoice terms.
   $form['klarna']['#attached']['js'][] = array('data' => array('commerceKlarna' => array('eStoreID' => $payment_method['settings']['estore_id'])), 'type' => 'setting');
@@ -365,7 +369,7 @@ function commerce_klarna_submit_form_submit($payment_method, $pane_form, $pane_v
   $settings = array(
     'pno' => $pane_values['klarna']['social_security'],
     'gender' => NULL,
-    'flags' => $payment_method['settings']['test_mode'] ? KlarnaFlags::TEST_MODE : KlarnaFlags::NO_FLAG,
+    'flags' => $payment_method['settings']['live_mode'] ? KlarnaFlags::NO_FLAG : KlarnaFlags::TEST_MODE,
     'pclass' => KlarnaPClass::INVOICE,
     'encoding' => KlarnaEncoding::PNO_SE,
     'clear' => TRUE,
