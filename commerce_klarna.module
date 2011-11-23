@@ -400,30 +400,30 @@ function commerce_klarna_submit_form_submit($payment_method, $pane_form, $pane_v
       (integer) $settings['encoding'],
       (boolean) $settings['clear']
     );
-    
-    if ($result['invoiceStatus'] != 3) {
-      // Everything is good.
-      $transaction->status = COMMERCE_PAYMENT_STATUS_PENDING;
-      $transaction->remote_id = $result['invno'];
-      switch ($result['invoiceStatus']) {
-        case 1:
-          $transaction->remote_status = t('OK');
-          break;
-        case 2:
-          $transaction->remote_status = t('Pending');
-          break;
-      }
-      $transaction->message = t('The transaction completed successfully.');
-    }
-    else {
-      // 'Denied' status returned.
+    $remote_id = $result[0];
+    $remote_status = $result[1];
+
+    if ($remote_status == KlarnaFlags::DENIED) {
+      // The customer got denied, notify the customer, and create the transaction.
       $transaction->status = COMMERCE_PAYMENT_STATUS_FAILURE;
-      $transaction->remote_id = $result['invno'];
       $transaction->remote_status = t('Denied');
-      $transaction->message = t('The transaction succeeded, but returned "denied". Please check the invoice manually through Klarna Online.');
+      $transaction->message = t('The transaction got denied.');
+      form_set_error('klarna', t('The transaction was denied by Klarna. Please try again, or contact Klarna if the problem persists.')); 
+      return FALSE;
     }
-    
-    // Save the transaction.
+
+    // The transaction was fine, save it.
+    $transaction->status = COMMERCE_PAYMENT_STATUS_PENDING;
+    $transaction->remote_id = $remote_id;
+    switch ($remote_status) {
+      case KlarnaFlags::ACCEPTED:
+        $transaction->remote_status = t('OK');
+        break;
+      case KlarnaFlags::PENDING:
+        $transaction->remote_status = t('Pending');
+        break;
+    }
+    $transaction->message = t('The transaction completed successfully.');
     commerce_payment_transaction_save($transaction);
   }
   catch (Exception $error) {
