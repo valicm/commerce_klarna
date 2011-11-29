@@ -384,6 +384,11 @@ function commerce_klarna_submit_form_submit($payment_method, $pane_form, $pane_v
     $function($order_wrapper, $klarna, $settings);
   }
 
+  // Update the $charge array, to match the order total field. We'll do this
+  // here, incase the order total has been modified by other modules
+  // implementing any of the provided hooks.
+  $charge = $order_wrapper->commerce_order_total->value();
+
   // Initiate the transaction object.
   $transaction = commerce_payment_transaction_new('klarna', $commerce_order->order_id);
   $transaction->instance_id = $payment_method['instance_id'];
