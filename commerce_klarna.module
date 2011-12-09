@@ -397,6 +397,9 @@ function commerce_klarna_submit_form_submit($payment_method, $pane_form, $pane_v
 
   // Initiate the transaction.
   try {
+    // Send the Commerce Order ID to Klarna.
+    $klarna->setEstoreInfo($order_wrapper->order_id->value());
+    
     $result = $klarna->addTransaction(
       mb_convert_encoding($settings['pno'], 'ISO-8859-1'),
       (integer) $settings['gender'],
