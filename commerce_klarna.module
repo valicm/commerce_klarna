@@ -256,8 +256,7 @@ function commerce_klarna_submit_form_submit($payment_method, $pane_form, $pane_v
   }
 
   // Load the billing address.
-  $billing_address = entity_metadata_wrapper('commerce_customer_profile', $order_wrapper->commerce_customer_billing->value());
-  $billing_address = $billing_address->commerce_customer_address->value();
+  $billing_address = $order_wrapper->commerce_customer_billing->commerce_customer_address->value();
   
   // Split the name field into first and last name.
   $name_parts = explode(' ', $billing_address['name_line']);
@@ -312,8 +311,7 @@ function commerce_klarna_submit_form_submit($payment_method, $pane_form, $pane_v
   
   // If Commerce Shipping is available, load the shipping address.
   if (module_exists('commerce_shipping')) {
-    $shipping_address = entity_metadata_wrapper('commerce_customer_profile', $order_wrapper->commerce_customer_shipping->value());
-    $shipping_address = $shipping_address->commerce_customer_address->value();
+    $shipping_address = $order_wrapper->commerce_customer_shipping->commerce_customer_address->value();
     
     // Split the name field into first and last name.
     $name_parts = explode(' ', $shipping_address['name_line']);
