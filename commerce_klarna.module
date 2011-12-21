@@ -311,57 +311,71 @@ function commerce_klarna_submit_form_submit($payment_method, $pane_form, $pane_v
   
   // If Commerce Shipping is available, load the shipping address.
   if (module_exists('commerce_shipping')) {
-    $shipping_address = $order_wrapper->commerce_customer_shipping->commerce_customer_address->value();
-    
-    // Split the name field into first and last name.
-    $name_parts = explode(' ', $shipping_address['name_line']);
-    $shipping_name['first_name'] = array_shift($name_parts);
-    $shipping_name['last_name'] = implode(' ', $name_parts);
-    
-    // Build an address array with the information.
-    $address = array(
-      'email' => $order_wrapper->mail->value(),
-      'telno' => $pane_values['klarna']['phone'],
-      'cellno' => '',
-      'fname' => $shipping_name['first_name'],
-      'lname' => $shipping_name['last_name'],
-      'careof' => '',
-      'street' => $shipping_address['thoroughfare'],
-      'zip' => str_replace(' ', '', $shipping_address['postal_code']),
-      'city' => $shipping_address['locality'],
-      'country' => KlarnaCountry::SE,
-      'house_number' => '',
-      'house_extension' => '',
-    );
-    
-    // Let other modules alter the shipping address before adding it to Klarna.
-    foreach (module_implements('commerce_klarna_pre_address') as $module) {
-      $function = $module . '_commerce_klarna_pre_address';
-      $function($order_wrapper, 'shipping', $address);
-    }
-    
-    // Add the shipping address to Klarna.
     try {
-      $shipping_address_klarna = new KlarnaAddr(
-        mb_convert_encoding($address['email'], 'ISO-8859-1'),
-        mb_convert_encoding($address['telno'], 'ISO-8859-1'),
-        mb_convert_encoding($address['cellno'], 'ISO-8859-1'),
-        mb_convert_encoding($address['fname'], 'ISO-8859-1'),
-        mb_convert_encoding($address['lname'], 'ISO-8859-1'),
-        mb_convert_encoding($address['careof'], 'ISO-8859-1'),
-        mb_convert_encoding($address['street'], 'ISO-8859-1'),
-        (integer) $address['zip'],
-        mb_convert_encoding($address['city'], 'ISO-8859-1'),
-        (integer) $address['country'],
-        mb_convert_encoding($address['house_number'], 'ISO-8859-1'),
-        mb_convert_encoding($address['house_extension'], 'ISO-8859-1')
+      // Try to load the shipping profile.
+      $shipping_address = $order_wrapper->commerce_customer_shipping->commerce_customer_address->value();
+      
+      // Split the name field into first and last name.
+      $name_parts = explode(' ', $shipping_address['name_line']);
+      $shipping_name['first_name'] = array_shift($name_parts);
+      $shipping_name['last_name'] = implode(' ', $name_parts);
+      
+      // Build an address array with the information.
+      $address = array(
+        'email' => $order_wrapper->mail->value(),
+        'telno' => $pane_values['klarna']['phone'],
+        'cellno' => '',
+        'fname' => $shipping_name['first_name'],
+        'lname' => $shipping_name['last_name'],
+        'careof' => '',
+        'street' => $shipping_address['thoroughfare'],
+        'zip' => str_replace(' ', '', $shipping_address['postal_code']),
+        'city' => $shipping_address['locality'],
+        'country' => KlarnaCountry::SE,
+        'house_number' => '',
+        'house_extension' => '',
       );
-      $klarna->setAddress(KlarnaFlags::IS_SHIPPING, $shipping_address_klarna);
+      
+      // Let other modules alter the shipping address before adding it to Klarna.
+      foreach (module_implements('commerce_klarna_pre_address') as $module) {
+        $function = $module . '_commerce_klarna_pre_address';
+        $function($order_wrapper, 'shipping', $address);
+      }
+      
+      // Add the shipping address to Klarna.
+      try {
+        $shipping_address_klarna = new KlarnaAddr(
+          mb_convert_encoding($address['email'], 'ISO-8859-1'),
+          mb_convert_encoding($address['telno'], 'ISO-8859-1'),
+          mb_convert_encoding($address['cellno'], 'ISO-8859-1'),
+          mb_convert_encoding($address['fname'], 'ISO-8859-1'),
+          mb_convert_encoding($address['lname'], 'ISO-8859-1'),
+          mb_convert_encoding($address['careof'], 'ISO-8859-1'),
+          mb_convert_encoding($address['street'], 'ISO-8859-1'),
+          (integer) $address['zip'],
+          mb_convert_encoding($address['city'], 'ISO-8859-1'),
+          (integer) $address['country'],
+          mb_convert_encoding($address['house_number'], 'ISO-8859-1'),
+          mb_convert_encoding($address['house_extension'], 'ISO-8859-1')
+        );
+        $klarna->setAddress(KlarnaFlags::IS_SHIPPING, $shipping_address_klarna);
+      }
+      catch (Exception $error) {
+        // Failed to add this address.
+        form_set_error('klarna', utf8_encode($error->getMessage())); 
+        return FALSE;
+      }
     }
     catch (Exception $error) {
-      // Failed to add this address.
-      form_set_error('klarna', utf8_encode($error->getMessage())); 
-      return FALSE;
+      // If we get here, that means that the shipping profile hasn't been
+      // created yet. This will happen if the Payment pane has a lower weight
+      // than the Shipping information. We'll continue with the checkout so that
+      // the customer won't get interrupted. But we will log this, since the
+      // store admin probably wants the shipping information.
+      $message[] = t('Failed to load the shipping information for order number @order_id', array('@order_id' => $order_wrapper->order_id->value()));
+      $message[] = t('Perhaps the Payment checkout pane has been placed before the Shipping information pane? Please visit !link and verify that Payment is located after Shipping information.', array('!link' => l('admin/commerce/config/checkout', 'admin/commerce/config/checkout')));
+      $message[] = t('Error message: %message', array('%message' => $error->getMessage()));
+      watchdog('commerce_klarna', implode('<br /><br />', $message), NULL, WATCHDOG_WARNING);
     }
   }
 
