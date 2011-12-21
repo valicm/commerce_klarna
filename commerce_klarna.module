@@ -211,7 +211,7 @@ function commerce_klarna_submit_form_submit($payment_method, $pane_form, $pane_v
     $article['title'] = $line_item->type->value() == 'product' ? $line_item->commerce_product->value()->title : $line_item_type['name'];
   
     // Load the price data.
-    $price = $line_item->commerce_total->value();
+    $price = $line_item->commerce_unit_price->value();
     $article['price'] = $price['amount'] / 100;
     
     // If the tax module is enabled, try to get the tax rate.
