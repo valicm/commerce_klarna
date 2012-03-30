@@ -258,18 +258,21 @@ function commerce_klarna_submit_form_submit($payment_method, $pane_form, $pane_v
   // Load the billing address.
   $billing_address = $order_wrapper->commerce_customer_billing->commerce_customer_address->value();
   
-  // Split the name field into first and last name.
-  $name_parts = explode(' ', $billing_address['name_line']);
-  $billing_name['first_name'] = array_shift($name_parts);
-  $billing_name['last_name'] = implode(' ', $name_parts);
-  
+  // If the first name or last name field is empty, split the full name field
+  // into two parts.
+  if ((empty($billing_address['first_name']) || empty($billing_address['first_name'])) && !empty($billing_address['name_line'])) {
+    $name_parts = explode(' ', $billing_address['name_line']);
+    $billing_address['first_name'] = array_shift($name_parts);
+    $billing_address['last_name'] = implode(' ', $name_parts);
+  }
+
   // Build an address array with the information.
   $address = array(
     'email' => $order_wrapper->mail->value(),
     'telno' => $pane_values['klarna']['phone'],
     'cellno' => '',
-    'fname' => $billing_name['first_name'],
-    'lname' => $billing_name['last_name'],
+    'fname' => $billing_address['first_name'],
+    'lname' => $billing_address['last_name'],
     'careof' => '',
     'street' => $billing_address['thoroughfare'],
     'zip' => str_replace(' ', '', $billing_address['postal_code']),
@@ -315,18 +318,21 @@ function commerce_klarna_submit_form_submit($payment_method, $pane_form, $pane_v
       // Try to load the shipping profile.
       $shipping_address = $order_wrapper->commerce_customer_shipping->commerce_customer_address->value();
       
-      // Split the name field into first and last name.
-      $name_parts = explode(' ', $shipping_address['name_line']);
-      $shipping_name['first_name'] = array_shift($name_parts);
-      $shipping_name['last_name'] = implode(' ', $name_parts);
+      // If the first name or last name field is empty, split the full name
+      // field into two parts.
+      if ((empty($shipping_address['first_name']) || empty($shipping_address['first_name'])) && !empty($shipping_address['name_line'])) {
+        $name_parts = explode(' ', $shipping_address['name_line']);
+        $shipping_address['first_name'] = array_shift($name_parts);
+        $shipping_address['last_name'] = implode(' ', $name_parts);
+      }
       
       // Build an address array with the information.
       $address = array(
         'email' => $order_wrapper->mail->value(),
         'telno' => $pane_values['klarna']['phone'],
         'cellno' => '',
-        'fname' => $shipping_name['first_name'],
-        'lname' => $shipping_name['last_name'],
+        'fname' => $shipping_address['first_name'],
+        'lname' => $shipping_address['last_name'],
         'careof' => '',
         'street' => $shipping_address['thoroughfare'],
         'zip' => str_replace(' ', '', $shipping_address['postal_code']),
