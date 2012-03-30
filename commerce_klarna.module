@@ -92,9 +92,12 @@ function commerce_klarna_settings_form($settings = NULL) {
  *   A renderable form array.
  */
 function commerce_klarna_submit_form($payment_method, $pane_values, $checkout_pane, $commerce_order) {
+  module_load_include('inc', 'commerce_klarna');
+
   // Wrap everything in a fieldset, and add a link to to the terms.
   $form['klarna'] = array(
     '#type' => 'fieldset',
+    '#title' => t('Invoice information'),
     '#description' => l(t('Terms & conditions'), '#', array('attributes' => array('id' => 'klarna-invoice-terms'))),
   );
   // Attach the javascript in order to open the invoice terms.
@@ -102,15 +105,168 @@ function commerce_klarna_submit_form($payment_method, $pane_values, $checkout_pa
   $form['klarna']['#attached']['js']['https://static.klarna.com:444/external/js/klarnainvoice.js'] = array('type' => 'external');
   $form['klarna']['#attached']['js'][drupal_get_path('module', 'commerce_klarna') . '/js/commerce_klarna.js'] = array('scope' => 'footer');
   
-  // Add fields for the social security number and phone numer, since these are
-  // required by Klarna.
+  
+  // Load the billing address.
+  try {
+    $order_wrapper = entity_metadata_wrapper('commerce_order', $commerce_order);
+    $billing_address = $order_wrapper->commerce_customer_billing->commerce_customer_address->value();
+  }
+  catch (Exception $error) {
+    // If we get here, it means that the billing address couldn't be loaded,
+    // probably because the billing address isn't available through the checkout
+    // process. We'll create an empty billing address array that will be used
+    // through the form building process.
+    $billing_address = array(
+      'country' => '',
+      'locality' => '',
+      'postal_code' => '',
+      'thoroughfare' => '',
+      'organisation_name' => '',
+      'name_line' => '',
+      'first_name' => '',
+      'last_name' => '',
+    );
+  }
+
+  // If the first name or last name field is empty, split the full name field
+  // into two parts.
+  if ((empty($billing_address['first_name']) || empty($billing_address['first_name'])) && !empty($billing_address['name_line'])) {
+    $name_parts = explode(' ', $billing_address['name_line']);
+    $billing_address['first_name'] = array_shift($name_parts);
+    $billing_address['last_name'] = implode(' ', $name_parts);
+  }
+
+  // Set the country code.
+  switch ($billing_address['country']) {
+    case '':
+      $country = '';
+      break;
+      
+    case 'SE':
+      $country = KlarnaCountry::SE;
+      break;
+    
+    default:
+      // This means that the country isn't supported, notify the customer.
+      $form['klarna']['#description'] = t("Klarna isn't available for your country, please select another payment method.");
+      return $form;
+  }
+
+  // Fields that are available when creating a Klarna address. The ones that
+  // are required but doesn't have a value will be displayed to the users, the
+  // other ones will be hidden.
+  if ($billing_address['first_name'] != '' && $billing_address['last_name'] != '') {
+    $form['klarna']['fname'] = array(
+      '#type' => 'value',
+      '#value' => $billing_address['first_name'],
+    );
+    $form['klarna']['lname'] = array(
+      '#type' => 'value',
+      '#value' => $billing_address['last_name'],
+    );
+  }
+  else {
+    $form['klarna']['fname'] = array(
+      '#type' => 'textfield',
+      '#title' => t('First name'),
+      '#default_value' => $billing_address['first_name'],
+      '#required' => TRUE,
+    );
+    $form['klarna']['lname'] = array(
+      '#type' => 'textfield',
+      '#title' => t('Last name'),
+      '#default_value' => $billing_address['last_name'],
+      '#required' => TRUE,
+    );
+  }
+  
+  $form['klarna']['company'] = array(
+    '#type' => 'value',
+    '#value' => $billing_address['organisation_name'],
+  );
+  
+  if ($billing_address['thoroughfare'] != '' && $billing_address['postal_code'] != '' && $billing_address['locality'] != '') {
+    $form['klarna']['street'] = array(
+      '#type' => 'value',
+      '#value' => $billing_address['thoroughfare'],
+    );
+    $form['klarna']['zip'] = array(
+      '#type' => 'value',
+      '#value' => $billing_address['postal_code'],
+    );
+    $form['klarna']['city'] = array(
+      '#type' => 'value',
+      '#value' => $billing_address['locality'],
+    );
+  }
+  else {
+    $form['klarna']['street'] = array(
+      '#type' => 'textfield',
+      '#title' => t('Address'),
+      '#default_value' => $billing_address['thoroughfare'],
+      '#required' => TRUE,
+    );
+    $form['klarna']['zip'] = array(
+      '#type' => 'textfield',
+      '#title' => t('Postal code'),
+      '#default_value' => $billing_address['postal_code'],
+      '#required' => TRUE,
+    );
+    $form['klarna']['city'] = array(
+      '#type' => 'textfield',
+      '#title' => t('City'),
+      '#default_value' => $billing_address['locality'],
+      '#required' => TRUE,
+    );
+  }
+  
+  if ($country != '') {
+    $form['klarna']['country'] = array(
+      '#type' => 'value',
+      '#value' => $country,
+    );
+  }
+  else {
+    $form['klarna']['country'] = array(
+      '#type' => 'select',
+      '#title' => t('Country'),
+      '#options' => array(
+        KlarnaCountry::SE => t('Sweden'),
+      ),
+      '#default_value' => KlarnaCountry::SE,
+      '#required' => TRUE,
+    );
+  }
+  
+  
+  if ($order_wrapper->mail->value() != '') {
+    $form['klarna']['email'] = array(
+      '#type' => 'value',
+      '#value' => $order_wrapper->mail->value(),
+    );
+  }
+  else {
+    $form['klarna']['email'] = array(
+      '#type' => 'textfield',
+      '#title' => t('E-mail address'),
+      '#default_value' => $order_wrapper->mail->value(),
+      '#required' => TRUE,
+    );
+  }
+  $form['klarna']['phone_numbers']['telno'] = array(
+    '#type' => 'textfield',
+    '#title' => t('Phone number'),
+  );
+  $form['klarna']['phone_numbers']['cellno'] = array(
+    '#type' => 'textfield',
+    '#title' => t('Cell phone number'),
+  );
+  
+  // Fields that are required to initiate a transaction to Klarna.
   $form['klarna']['social_security'] = array(
     '#type' => 'textfield',
     '#title' => t('Social security number'),
-  );
-  $form['klarna']['phone'] = array(
-    '#type' => 'textfield',
-    '#title' => t('Phone number'),
+    '#required' => TRUE,
   );
 
   return $form;
@@ -131,19 +287,43 @@ function commerce_klarna_submit_form($payment_method, $pane_values, $checkout_pa
  *   The identifier of the base element of the payment pane.
  */
 function commerce_klarna_submit_form_validate($payment_method, $pane_form, $pane_values, $commerce_order, $form_parents = array()) {
+  module_load_include('inc', 'commerce_klarna');
+  $success = TRUE;
+
+  // Validate the e-mail address.
+  if (!preg_match('/^.+@.+\\..+$/ui', $pane_values['klarna']['email'])) {
+    form_set_error(implode('][', array_merge($form_parents, array('klarna', 'email'))), t('Please enter a valid e-mail address.'));
+    $success = FALSE;
+  }
+
+  // Klarna hasn't specified what is considered a valid phone number, so we will
+  // simply check that at least one phone number is entered, and that it is of a
+  // reasonable length.
+  if (empty($pane_values['klarna']['phone_numbers']['telno']) && empty($pane_values['klarna']['phone_numbers']['cellno'])) {
+    form_set_error(implode('][', array_merge($form_parents, array('klarna', 'phone_numbers'))), t('Please enter at least one phone number.'));
+    $success = FALSE;
+  }
+
+  // Validate the postal code.
+  if (!preg_match('/^\\d{5}$/ui', str_replace(' ', '', $pane_values['klarna']['zip']))) {
+    form_set_error(implode('][', array_merge($form_parents, array('klarna', 'zip'))), t('Please enter a valid postal code.'));
+    $success = FALSE;
+  }
+  
+  // Validate the country.
+  if ($pane_values['klarna']['country'] != KlarnaCountry::SE) {
+    form_set_error(implode('][', array_merge($form_parents, array('klarna', 'country'))), t("Unfortunately, Klarna isn't available for your country. Please choose another payment method."));
+    $success = FALSE;
+  }
+  
   // Verify the social security number. This will check for different patterns,
   // according to the ones that Klarna will accept.
   if (!preg_match('/^\d{6}-\d{4}$|^\d{8}-\d{4}$|^\d{10}$|^\d{12}$/', $pane_values['klarna']['social_security'])) {
     form_set_error(implode('][', array_merge($form_parents, array('klarna', 'social_security'))), t('The social security number you have entered is not valid.'));
-    return FALSE;
+    $success = FALSE;
   }
-
-  // Klarna hasn't specified what is considered a valid phone number, so we will
-  // simply check that it is of a reasonable length.
-  if (strlen($pane_values['klarna']['phone']) <  5) {
-    form_set_error(implode('][', array_merge($form_parents, array('klarna', 'phone'))), t('Please enter a valid phone number.'));
-    return FALSE;
-  }
+  
+  return $success;
 }
 
 
@@ -255,29 +435,18 @@ function commerce_klarna_submit_form_submit($payment_method, $pane_form, $pane_v
     }
   }
 
-  // Load the billing address.
-  $billing_address = $order_wrapper->commerce_customer_billing->commerce_customer_address->value();
-  
-  // If the first name or last name field is empty, split the full name field
-  // into two parts.
-  if ((empty($billing_address['first_name']) || empty($billing_address['first_name'])) && !empty($billing_address['name_line'])) {
-    $name_parts = explode(' ', $billing_address['name_line']);
-    $billing_address['first_name'] = array_shift($name_parts);
-    $billing_address['last_name'] = implode(' ', $name_parts);
-  }
-
-  // Build an address array with the information.
+  // Build an address array with the information provided during the checkout.
   $address = array(
-    'email' => $order_wrapper->mail->value(),
-    'telno' => $pane_values['klarna']['phone'],
-    'cellno' => '',
-    'fname' => $billing_address['first_name'],
-    'lname' => $billing_address['last_name'],
+    'email' => $pane_values['klarna']['email'],
+    'telno' => $pane_values['klarna']['phone_numbers']['telno'],
+    'cellno' => $pane_values['klarna']['phone_numbers']['cellno'],
+    'fname' => $pane_values['klarna']['fname'],
+    'lname' => $pane_values['klarna']['lname'],
     'careof' => '',
-    'street' => $billing_address['thoroughfare'],
-    'zip' => str_replace(' ', '', $billing_address['postal_code']),
-    'city' => $billing_address['locality'],
-    'country' => KlarnaCountry::SE,
+    'street' => $pane_values['klarna']['street'],
+    'zip' => str_replace(' ', '', $pane_values['klarna']['zip']),
+    'city' => $pane_values['klarna']['city'],
+    'country' => $pane_values['klarna']['country'],
     'house_number' => '',
     'house_extension' => '',
   );
@@ -326,18 +495,20 @@ function commerce_klarna_submit_form_submit($payment_method, $pane_form, $pane_v
         $shipping_address['last_name'] = implode(' ', $name_parts);
       }
       
-      // Build an address array with the information.
+      // Build an address array with the information. Some of this information
+      // will be taken from the submitted form data, rather than the shipping
+      // information.
       $address = array(
-        'email' => $order_wrapper->mail->value(),
-        'telno' => $pane_values['klarna']['phone'],
-        'cellno' => '',
+        'email' => $pane_values['klarna']['email'],
+        'telno' => $pane_values['klarna']['phone_numbers']['telno'],
+        'cellno' => $pane_values['klarna']['phone_numbers']['cellno'],
         'fname' => $shipping_address['first_name'],
         'lname' => $shipping_address['last_name'],
         'careof' => '',
         'street' => $shipping_address['thoroughfare'],
         'zip' => str_replace(' ', '', $shipping_address['postal_code']),
         'city' => $shipping_address['locality'],
-        'country' => KlarnaCountry::SE,
+        'country' => $pane_values['klarna']['country'],
         'house_number' => '',
         'house_extension' => '',
       );
@@ -417,7 +588,7 @@ function commerce_klarna_submit_form_submit($payment_method, $pane_form, $pane_v
   try {
     // Send the Commerce Order ID to Klarna.
     $klarna->setEstoreInfo($order_wrapper->order_id->value());
-    
+
     $result = $klarna->addTransaction(
       mb_convert_encoding($settings['pno'], 'ISO-8859-1'),
       (integer) $settings['gender'],
