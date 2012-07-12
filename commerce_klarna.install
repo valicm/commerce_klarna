@@ -21,9 +21,9 @@ function commerce_klarna_requirements($phase) {
   
   // Get the path to the Klarna API directory. Use Libraries API if it's
   // available.
-  $path = function_exists('libraries_get_path') ? DRUPAL_ROOT . libraries_get_path('klarna', TRUE) : DRUPAL_ROOT . '/sites/all/libraries/klarna';
-  
-  if (file_exists($path . '/Klarna.php')) {
+  $klarna_path = function_exists('libraries_get_path') ? libraries_get_path('klarna', TRUE) : '/sites/all/libraries/klarna';
+
+  if (is_file(DRUPAL_ROOT . $klarna_path . '/Klarna.php')) {
     // The file was found.
     $requirements['klarna_api']['value'] = $t('Included');
     $requirements['klarna_api']['severity'] = REQUIREMENT_OK;
