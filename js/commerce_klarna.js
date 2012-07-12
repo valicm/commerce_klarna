@@ -7,7 +7,7 @@ Drupal.behaviors.commerceKlarna = {
     // initiate the invoice terms using the settings for the payment method.
     $.getScript('https://static.klarna.com:444/external/js/klarnainvoice.js', function(data, status) {
       // Initiate the terms using Klarna.
-      InitKlarnaInvoiceElements('klarna-invoice-terms', settings.commerceKlarna.eStoreID, 'se');
+      InitKlarnaInvoiceElements('klarna-invoice-terms', settings.commerceKlarna.eStoreID, 'se', settings.commerceKlarna.charge);
       
       // Show the invoice terms when clicking the link.
       $('#klarna-invoice-terms').click(function(event) {
