@@ -98,9 +98,10 @@ function commerce_klarna_submit_form($payment_method, $pane_values, $checkout_pa
   $form['klarna'] = array(
     '#type' => 'fieldset',
     '#title' => t('Invoice information'),
-    '#description' => l(t('Terms & conditions'), '#', array('attributes' => array('id' => 'klarna-invoice-terms'))),
+    '#description' => l(t('Terms & conditions'), '#', array('attributes' => array('id' => 'klarna-invoice-terms', 'class' => 'not-initiated'))),
   );
-  // Attach the javascript in order to open the invoice terms.
+  // Attach the javascript and css in order to open the invoice terms.
+  $form['klarna']['#attached']['css'][] = drupal_get_path('module', 'commerce_klarna') . '/css/commerce_klarna.css';
   $form['klarna']['#attached']['js'][] = array('data' => array('commerceKlarna' => array('eStoreID' => $payment_method['settings']['estore_id'])), 'type' => 'setting');
   $form['klarna']['#attached']['js'][drupal_get_path('module', 'commerce_klarna') . '/js/commerce_klarna.js'] = array('scope' => 'footer');
   

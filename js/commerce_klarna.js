@@ -13,7 +13,7 @@ Drupal.behaviors.commerceKlarna = {
       $('#klarna-invoice-terms').click(function(event) {
         event.preventDefault();
         ShowKlarnaInvoicePopup();
-      });
+      }).removeClass('not-initiated').addClass('initiated');
     });
 
   }
