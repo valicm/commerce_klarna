@@ -3,10 +3,9 @@
 Drupal.behaviors.commerceKlarna = {
   attach: function (context, settings) {
 
-    // We use a timeout because the external script from Klarna needs to be
-    // fully loaded before this will work. However, it's strange that a timeout
-    // of 0 ms will work...
-    setTimeout(function() {
+    // Load the external script from Klarna. When it has loaded properly, we'll
+    // initiate the invoice terms using the settings for the payment method.
+    $.getScript('https://static.klarna.com:444/external/js/klarnainvoice.js', function(data, status) {
       // Initiate the terms using Klarna.
       InitKlarnaInvoiceElements('klarna-invoice-terms', settings.commerceKlarna.eStoreID, 'se');
       
@@ -15,8 +14,8 @@ Drupal.behaviors.commerceKlarna = {
         event.preventDefault();
         ShowKlarnaInvoicePopup();
       });
-    }, 0);
-  
+    });
+
   }
 }
 

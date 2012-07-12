@@ -102,7 +102,6 @@ function commerce_klarna_submit_form($payment_method, $pane_values, $checkout_pa
   );
   // Attach the javascript in order to open the invoice terms.
   $form['klarna']['#attached']['js'][] = array('data' => array('commerceKlarna' => array('eStoreID' => $payment_method['settings']['estore_id'])), 'type' => 'setting');
-  $form['klarna']['#attached']['js']['https://static.klarna.com:444/external/js/klarnainvoice.js'] = array('type' => 'external');
   $form['klarna']['#attached']['js'][drupal_get_path('module', 'commerce_klarna') . '/js/commerce_klarna.js'] = array('scope' => 'footer');
   
   
