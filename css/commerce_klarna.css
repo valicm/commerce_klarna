@@ -1,7 +1,0 @@
-#klarna-invoice-terms.not-initiated {
-  visibility: hidden;
-}
-
-#klarna-invoice-terms.initiated {
-  visibility: visible;
-}
