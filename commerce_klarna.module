@@ -151,6 +151,9 @@ function commerce_klarna_submit_form($payment_method, $pane_values, $checkout_pa
       
     case 'SE':
       $country = KlarnaCountry::SE;
+      $form['klarna']['population_registration'] = array(
+        '#markup' => 'Orders done with Klarna Faktura can only be delivered to your address in the Population registration in Sweden.'
+      );
       break;
     
     default:
