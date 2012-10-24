@@ -72,7 +72,7 @@ function commerce_klarna_settings_form($settings = NULL) {
     '#type' => 'checkbox',
     '#title' => t('Live mode'),
     '#default_value' => $settings['live_mode'],
-    '#description' => t("Check this box when your store has been switched to live mode."),
+    '#description' => t("Check this box when you have a paid store account. Unchecked for a Beta store. This has nothing to do if the store is in testmode by Klarna. For changing that contact Klarna for a store review."),
   );
   $form['charge'] = array(
     '#type' => 'textfield',
