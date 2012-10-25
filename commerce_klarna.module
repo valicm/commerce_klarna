@@ -263,13 +263,10 @@ function commerce_klarna_submit_form($payment_method, $pane_values, $checkout_pa
       '#required' => TRUE,
     );
   }
-  $form['klarna']['phone_numbers']['telno'] = array(
+  $form['klarna']['phone'] = array(
     '#type' => 'textfield',
     '#title' => t('Phone number'),
-  );
-  $form['klarna']['phone_numbers']['cellno'] = array(
-    '#type' => 'textfield',
-    '#title' => t('Cell phone number'),
+    '#required' => TRUE,
   );
   
   // Fields that are required to initiate a transaction to Klarna.
@@ -306,11 +303,9 @@ function commerce_klarna_submit_form_validate($payment_method, $pane_form, $pane
     $success = FALSE;
   }
 
-  // Klarna hasn't specified what is considered a valid phone number, so we will
-  // simply check that at least one phone number is entered, and that it is of a
-  // reasonable length.
-  if (empty($pane_values['klarna']['phone_numbers']['telno']) && empty($pane_values['klarna']['phone_numbers']['cellno'])) {
-    form_set_error(implode('][', array_merge($form_parents, array('klarna', 'phone_numbers'))), t('Please enter at least one phone number.'));
+  // Validate the phone number.
+  if (empty($pane_values['klarna']['phone'])) {
+    form_set_error(implode('][', array_merge($form_parents, array('klarna', 'phone'))), t('Please enter a valid phone number.'));
     $success = FALSE;
   }
 
@@ -448,8 +443,8 @@ function commerce_klarna_submit_form_submit($payment_method, $pane_form, $pane_v
   // Build an address array with the information provided during the checkout.
   $address = array(
     'email' => $pane_values['klarna']['email'],
-    'telno' => $pane_values['klarna']['phone_numbers']['telno'],
-    'cellno' => $pane_values['klarna']['phone_numbers']['cellno'],
+    'telno' => $pane_values['klarna']['phone'],
+    'cellno' => $pane_values['klarna']['phone'],
     'fname' => $pane_values['klarna']['fname'],
     'lname' => $pane_values['klarna']['lname'],
     'careof' => '',
@@ -510,8 +505,8 @@ function commerce_klarna_submit_form_submit($payment_method, $pane_form, $pane_v
       // information.
       $address = array(
         'email' => $pane_values['klarna']['email'],
-        'telno' => $pane_values['klarna']['phone_numbers']['telno'],
-        'cellno' => $pane_values['klarna']['phone_numbers']['cellno'],
+        'telno' => $pane_values['klarna']['phone'],
+        'cellno' => $pane_values['klarna']['phone'],
         'fname' => $shipping_address['first_name'],
         'lname' => $shipping_address['last_name'],
         'careof' => '',
