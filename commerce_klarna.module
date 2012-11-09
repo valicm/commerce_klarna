@@ -46,6 +46,7 @@ function commerce_klarna_commerce_payment_method_info() {
  *
  * @param $settings
  *   An array of the current settings.
+ *
  * @return array
  *   A renderable form array.
  */
@@ -110,11 +111,12 @@ function commerce_klarna_submit_form($payment_method, $pane_values, $checkout_pa
     '#description' => l('', t('#'), array('attributes' => array('id' => 'klarna-invoice-terms', 'class' => 'not-initiated'))),
   );
   // Attach the javascript and css in order to open the invoice terms.
-  $form['klarna']['#attached']['js'][] = array('data' => array(
-    'commerceKlarna' => array(
-      'eStoreID' => $payment_method['settings']['estore_id'], 
-      'charge' => $payment_method['settings']['charge'])), 
-    'type' => 'setting');
+  $form['klarna']['#attached']['js'][] = array(
+    'data' => array(
+      'commerceKlarna' => array(
+        'eStoreID' => $payment_method['settings']['estore_id'],
+        'charge' => $payment_method['settings']['charge'])),
+      'type' => 'setting');
   $form['klarna']['#attached']['js'][drupal_get_path('module', 'commerce_klarna') . '/js/commerce_klarna.js'] = array('scope' => 'footer');
 
 
