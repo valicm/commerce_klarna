@@ -15,13 +15,13 @@ require_once $path . '/transport/xmlrpc-3.0.0.beta/lib/xmlrpc_wrappers.inc';
  * Helper function that initiates the Klarna object.
  *
  * @param $settings
- *  A settings array for our payment method.
- *  - estore_id: The id for our store.
- *  - secret: The shared secret for our store.
- *  - live_mode: Boolean indicating if the store is in live mode or not.
+ *   A settings array for our payment method.
+ *   - estore_id: The id for our store.
+ *   - secret: The shared secret for our store.
+ *   - live_mode: Boolean indicating if the store is in live mode or not.
  *
- * @return
- *  A Klarna object.
+ * @return object
+ *   A Klarna object.
  */
 function commerce_klarna_init($settings) {
   // Normalize settings.

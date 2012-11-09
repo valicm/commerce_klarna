@@ -46,7 +46,7 @@ function commerce_klarna_commerce_payment_method_info() {
  *
  * @param $settings
  *   An array of the current settings.
- * @return
+ * @return array
  *   A renderable form array.
  */
 function commerce_klarna_settings_form($settings = NULL) {
@@ -94,9 +94,10 @@ function commerce_klarna_settings_form($settings = NULL) {
  *   The current values of the pane.
  * @param $checkout_pane
  *   The checkout pane array.
- * @param $order
+ * @param $commerce_order
  *   The order object.
- * @return
+ *
+ * @return array
  *   A renderable form array.
  */
 function commerce_klarna_submit_form($payment_method, $pane_values, $checkout_pane, $commerce_order) {
@@ -106,10 +107,14 @@ function commerce_klarna_submit_form($payment_method, $pane_values, $checkout_pa
   $form['klarna'] = array(
     '#type' => 'fieldset',
     '#title' => t('Invoice information'),
-    '#description' => l('', '#', array('attributes' => array('id' => 'klarna-invoice-terms', 'class' => 'not-initiated'))),
+    '#description' => l('', t('#'), array('attributes' => array('id' => 'klarna-invoice-terms', 'class' => 'not-initiated'))),
   );
   // Attach the javascript and css in order to open the invoice terms.
-  $form['klarna']['#attached']['js'][] = array('data' => array('commerceKlarna' => array('eStoreID' => $payment_method['settings']['estore_id'], 'charge' => $payment_method['settings']['charge'])), 'type' => 'setting');
+  $form['klarna']['#attached']['js'][] = array('data' => array(
+    'commerceKlarna' => array(
+      'eStoreID' => $payment_method['settings']['estore_id'], 
+      'charge' => $payment_method['settings']['charge'])), 
+    'type' => 'setting');
   $form['klarna']['#attached']['js'][drupal_get_path('module', 'commerce_klarna') . '/js/commerce_klarna.js'] = array('scope' => 'footer');
 
 
@@ -152,7 +157,7 @@ function commerce_klarna_submit_form($payment_method, $pane_values, $checkout_pa
     case 'SE':
       $country = KlarnaCountry::SE;
       $form['klarna']['population_registration'] = array(
-        '#markup' => t("Orders done with Klarna Faktura can only be delivered to your address in the Population registration in Sweden.")
+        '#markup' => t("Orders done with Klarna Faktura can only be delivered to your address in the Population registration in Sweden."),
       );
       break;
 
@@ -288,7 +293,7 @@ function commerce_klarna_submit_form($payment_method, $pane_values, $checkout_pa
  *   The pane form.
  * @param $pane_values
  *   The current values of the pane.
- * @param $order
+ * @param $commerce_order
  *   The order object.
  * @param $form_parents
  *   The identifier of the base element of the payment pane.
@@ -339,11 +344,11 @@ function commerce_klarna_submit_form_validate($payment_method, $pane_form, $pane
  *
  * @param $payment_method
  *   An array of the current settings.
+ * @param $pane_form
+ *   The checkout pane array.
  * @param $pane_values
  *   The current values of the pane.
- * @param $checkout_pane
- *   The checkout pane array.
- * @param $order
+ * @param $commerce_order
  *   The order object.
  * @param $charge
  *   A price structure that needs to be charged.
@@ -621,6 +626,7 @@ function commerce_klarna_submit_form_submit($payment_method, $pane_form, $pane_v
       case KlarnaFlags::ACCEPTED:
         $transaction->remote_status = t('OK');
         break;
+
       case KlarnaFlags::PENDING:
         $transaction->remote_status = t('Pending');
         break;
