@@ -111,8 +111,8 @@ function commerce_klarna_submit_form($payment_method, $pane_values, $checkout_pa
   // Attach the javascript and css in order to open the invoice terms.
   $form['klarna']['#attached']['js'][] = array('data' => array('commerceKlarna' => array('eStoreID' => $payment_method['settings']['estore_id'], 'charge' => $payment_method['settings']['charge'])), 'type' => 'setting');
   $form['klarna']['#attached']['js'][drupal_get_path('module', 'commerce_klarna') . '/js/commerce_klarna.js'] = array('scope' => 'footer');
-  
-  
+
+
   // Load the billing address.
   try {
     $order_wrapper = entity_metadata_wrapper('commerce_order', $commerce_order);
@@ -148,14 +148,14 @@ function commerce_klarna_submit_form($payment_method, $pane_values, $checkout_pa
     case '':
       $country = '';
       break;
-      
+
     case 'SE':
       $country = KlarnaCountry::SE;
       $form['klarna']['population_registration'] = array(
         '#markup' => t("Orders done with Klarna Faktura can only be delivered to your address in the Population registration in Sweden.")
       );
       break;
-    
+
     default:
       // This means that the country isn't supported, notify the customer.
       $form['klarna']['#description'] = t("Klarna isn't available for your country, please select another payment method.");
@@ -189,12 +189,12 @@ function commerce_klarna_submit_form($payment_method, $pane_values, $checkout_pa
       '#required' => TRUE,
     );
   }
-  
+
   $form['klarna']['company'] = array(
     '#type' => 'value',
     '#value' => $billing_address['organisation_name'],
   );
-  
+
   if ($billing_address['thoroughfare'] != '' && $billing_address['postal_code'] != '' && $billing_address['locality'] != '') {
     $form['klarna']['street'] = array(
       '#type' => 'value',
@@ -229,7 +229,7 @@ function commerce_klarna_submit_form($payment_method, $pane_values, $checkout_pa
       '#required' => TRUE,
     );
   }
-  
+
   if ($country != '') {
     $form['klarna']['country'] = array(
       '#type' => 'value',
@@ -247,8 +247,8 @@ function commerce_klarna_submit_form($payment_method, $pane_values, $checkout_pa
       '#required' => TRUE,
     );
   }
-  
-  
+
+
   if ($order_wrapper->mail->value() != '') {
     $form['klarna']['email'] = array(
       '#type' => 'value',
@@ -268,7 +268,7 @@ function commerce_klarna_submit_form($payment_method, $pane_values, $checkout_pa
     '#title' => t('Phone number'),
     '#required' => TRUE,
   );
-  
+
   // Fields that are required to initiate a transaction to Klarna.
   $form['klarna']['social_security'] = array(
     '#type' => 'textfield',
@@ -314,20 +314,20 @@ function commerce_klarna_submit_form_validate($payment_method, $pane_form, $pane
     form_set_error(implode('][', array_merge($form_parents, array('klarna', 'zip'))), t('Please enter a valid postal code.'));
     $success = FALSE;
   }
-  
+
   // Validate the country.
   if ($pane_values['klarna']['country'] != KlarnaCountry::SE) {
     form_set_error(implode('][', array_merge($form_parents, array('klarna', 'country'))), t("Unfortunately, Klarna isn't available for your country. Please choose another payment method."));
     $success = FALSE;
   }
-  
+
   // Verify the social security number. This will check for different patterns,
   // according to the ones that Klarna will accept.
   if (!preg_match('/^\d{6}-\d{4}$|^\d{8}-\d{4}$|^\d{10}$|^\d{12}$/', $pane_values['klarna']['social_security'])) {
     form_set_error(implode('][', array_merge($form_parents, array('klarna', 'social_security'))), t('The social security number you have entered is not valid.'));
     $success = FALSE;
   }
-  
+
   return $success;
 }
 
@@ -376,7 +376,7 @@ function commerce_klarna_submit_form_submit($payment_method, $pane_form, $pane_v
       'discount' => 0,
       'flags' => 0,
     );
-    
+
     if ($line_item->type->value() == 'coupon') {
       // Coupons shouldn't be sent to Klarna as an item. Instead, the coupon
       // percentage value should be applied to each of the products. For now,
@@ -386,7 +386,7 @@ function commerce_klarna_submit_form_submit($payment_method, $pane_form, $pane_v
       // storing discount data as it should be (ojohansson's opinion).
       continue;
     }
-    
+
     // Set the title and artno that we'll send to Klarna. If this is a product,
     // set the title to the title of the product, and the artno to the SKU of
     // the product. If this is any other type, set both the title and arto to
@@ -394,17 +394,17 @@ function commerce_klarna_submit_form_submit($payment_method, $pane_form, $pane_v
     $line_item_type = commerce_line_item_type_load($line_item->type->value());
     $article['artno'] = $line_item->type->value() == 'product' ? $line_item->commerce_product->value()->sku : $line_item_type['name'];
     $article['title'] = $line_item->type->value() == 'product' ? $line_item->commerce_product->value()->title : $line_item_type['name'];
-  
+
     // Load the price data.
     $price = $line_item->commerce_unit_price->value();
     $article['price'] = $price['amount'] / 100;
-    
+
     // If the tax module is enabled, try to get the tax rate.
     if (function_exists('commerce_tax_components')) {
       $tax = commerce_tax_components($price['data']['components']);
       $article['vat'] = count($tax) ? $tax[0]['price']['data']['tax_rate']['rate'] * 100 : 0;
     }
-    
+
     // Add flags.
     if ($article['vat'] > 0) {
       // The price is including VAT.
@@ -414,7 +414,7 @@ function commerce_klarna_submit_form_submit($payment_method, $pane_form, $pane_v
       // This is a shipping fee.
       $article['flags'] += KlarnaFlags::IS_SHIPMENT;
     }
-    
+
     // Let other modules alter the values before adding the article to Klarna.
     foreach (module_implements('commerce_klarna_pre_article') as $module) {
       $function = $module . '_commerce_klarna_pre_article';
@@ -435,7 +435,7 @@ function commerce_klarna_submit_form_submit($payment_method, $pane_form, $pane_v
     }
     catch (Exception $error) {
       // Failed to add this article.
-      form_set_error('klarna', utf8_encode($error->getMessage())); 
+      form_set_error('klarna', utf8_encode($error->getMessage()));
       return FALSE;
     }
   }
@@ -455,13 +455,13 @@ function commerce_klarna_submit_form_submit($payment_method, $pane_form, $pane_v
     'house_number' => '',
     'house_extension' => '',
   );
-  
+
   // Let other modules alter the billing address before adding it to Klarna.
   foreach (module_implements('commerce_klarna_pre_address') as $module) {
     $function = $module . '_commerce_klarna_pre_address';
     $function($order_wrapper, 'billing', $address);
   }
-  
+
   // Add the billing address to Klarna.
   try {
     $billing_address_klarna = new KlarnaAddr(
@@ -482,16 +482,16 @@ function commerce_klarna_submit_form_submit($payment_method, $pane_form, $pane_v
   }
   catch (Exception $error) {
     // Failed to add this address.
-    form_set_error('klarna', utf8_encode($error->getMessage())); 
+    form_set_error('klarna', utf8_encode($error->getMessage()));
     return FALSE;
   }
-  
+
   // If Commerce Shipping is available, load the shipping address.
   if (module_exists('commerce_shipping')) {
     try {
       // Try to load the shipping profile.
       $shipping_address = $order_wrapper->commerce_customer_shipping->commerce_customer_address->value();
-      
+
       // If the first name or last name field is empty, split the full name
       // field into two parts.
       if ((empty($shipping_address['first_name']) || empty($shipping_address['first_name'])) && !empty($shipping_address['name_line'])) {
@@ -499,7 +499,7 @@ function commerce_klarna_submit_form_submit($payment_method, $pane_form, $pane_v
         $shipping_address['first_name'] = array_shift($name_parts);
         $shipping_address['last_name'] = implode(' ', $name_parts);
       }
-      
+
       // Build an address array with the information. Some of this information
       // will be taken from the submitted form data, rather than the shipping
       // information.
@@ -517,13 +517,13 @@ function commerce_klarna_submit_form_submit($payment_method, $pane_form, $pane_v
         'house_number' => '',
         'house_extension' => '',
       );
-      
+
       // Let other modules alter the shipping address before adding it to Klarna.
       foreach (module_implements('commerce_klarna_pre_address') as $module) {
         $function = $module . '_commerce_klarna_pre_address';
         $function($order_wrapper, 'shipping', $address);
       }
-      
+
       // Add the shipping address to Klarna.
       try {
         $shipping_address_klarna = new KlarnaAddr(
@@ -544,7 +544,7 @@ function commerce_klarna_submit_form_submit($payment_method, $pane_form, $pane_v
       }
       catch (Exception $error) {
         // Failed to add this address.
-        form_set_error('klarna', utf8_encode($error->getMessage())); 
+        form_set_error('klarna', utf8_encode($error->getMessage()));
         return FALSE;
       }
     }
@@ -570,7 +570,7 @@ function commerce_klarna_submit_form_submit($payment_method, $pane_form, $pane_v
     'encoding' => KlarnaEncoding::PNO_SE,
     'clear' => TRUE,
   );
-  
+
   // Let other modules alter the Klarna object and settings before sending the
   // transaction.
   foreach (module_implements('commerce_klarna_pre_transaction') as $module) {
@@ -610,7 +610,7 @@ function commerce_klarna_submit_form_submit($payment_method, $pane_form, $pane_v
       $transaction->status = COMMERCE_PAYMENT_STATUS_FAILURE;
       $transaction->remote_status = t('Denied');
       $transaction->message = t('The transaction got denied.');
-      form_set_error('klarna', t('The transaction was denied by Klarna. Please try again, or contact Klarna if the problem persists.')); 
+      form_set_error('klarna', t('The transaction was denied by Klarna. Please try again, or contact Klarna if the problem persists.'));
       return FALSE;
     }
 
@@ -636,9 +636,9 @@ function commerce_klarna_submit_form_submit($payment_method, $pane_form, $pane_v
     $message[] = t('Message: %message', array('%message' => utf8_encode($error->getMessage())));
     $transaction->message = implode('<br />', $message);
     commerce_payment_transaction_save($transaction);
-     
+
     // Print the error to the user, and return false.
-    form_set_error('klarna', utf8_encode($error->getMessage())); 
+    form_set_error('klarna', utf8_encode($error->getMessage()));
     return FALSE;
   }
 }

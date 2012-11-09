@@ -13,11 +13,11 @@
  * the article.
  *
  * @param $order
- *  The wrapped Commerce Order object.
+ *   The wrapped Commerce Order object.
  * @param $line_item
- *  The wrapped Commerce Line item for this article.
+ *   The wrapped Commerce Line item for this article.
  * @param $article.
- *  The configuration for the article that is being modified.
+ *   The configuration for the article that is being modified.
  *
  * @see http://integration.klarna.com/en/api/standard-integration/functions/addarticle
  */
@@ -29,11 +29,11 @@ function hook_commerce_klarna_pre_article($order, $line_item, &$article) {
     // No discount has been added, exit.
     return;
   }
-  
+
   // Calculate the discount percentage.
   $price = $line_item->commerce_total->value();
   $percentage = ($discount / $price['amount']) * 100;
-  
+
   // Add the discount percentage to the Klarna article.
   $article['discount'] = $percentage;
 }
@@ -45,11 +45,11 @@ function hook_commerce_klarna_pre_article($order, $line_item, &$article) {
  * is saved to the Klarna object.
  *
  * @param $order
- *  The wrapped Commerce Order object.
+ *   The wrapped Commerce Order object.
  * @param $type
- *  The type of the address being modifed. Either 'billing' or 'shipping'.
+ *   The type of the address being modifed. Either 'billing' or 'shipping'.
  * @param $address.
- *  The configuration for the address that is being modified.
+ *   The configuration for the address that is being modified.
  *
  * @see http://integration.klarna.com/en/api/standard-integration/functions/setaddress
  */
@@ -65,11 +65,11 @@ function hook_commerce_klarna_pre_address($order, $type, &$address) {
  * possible way.
  *
  * @param $order
- *  The wrapped Commerce Order object.
+ *   The wrapped Commerce Order object.
  * @param $klarna
- *  The Klarna object.
+ *   The Klarna object.
  * @param $settings.
- *  The settings which holds necessary data to send the transaction.
+ *   The settings which holds necessary data to send the transaction.
  *
  * @see http://integration.klarna.com/en/api/standard-integration/functions/addtransaction
  */

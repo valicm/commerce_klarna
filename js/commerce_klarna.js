@@ -22,7 +22,7 @@ Drupal.behaviors.commerceKlarna = {
         commerceKlarnaInitTerms();
       });
     }
-    
+
   }
 }
 
@@ -32,13 +32,13 @@ Drupal.behaviors.commerceKlarna = {
 commerceKlarnaInitTerms = function() {
   if (!$('#klarna-invoice-terms').hasClass('initiated')) {
     // Initiate the terms using Klarna.
-    new Klarna.Terms.Invoice({  
+    new Klarna.Terms.Invoice({
       el: 'klarna-invoice-terms',
       eid: Drupal.settings.commerceKlarna.eStoreID,
       country: 'se',
       charge: Drupal.settings.commerceKlarna.charge
     });
-  
+
     // Add a class so that the terms won't be initiated again.
     $('#klarna-invoice-terms').addClass('initiated');
   }

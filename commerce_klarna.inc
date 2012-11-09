@@ -30,8 +30,8 @@ function commerce_klarna_init($settings) {
   $settings['live_mode'] = isset($settings['live_mode']) ? $settings['live_mode'] : 0;
 
   // Load Klarna.
-  $klarna = new Klarna();  
-  
+  $klarna = new Klarna();
+
   // Configure.
   $klarna->config(
     intval($eid = $settings['estore_id']),
@@ -41,6 +41,6 @@ function commerce_klarna_init($settings) {
     KlarnaCurrency::SEK,
     $settings['live_mode'] ? Klarna::LIVE : Klarna::BETA
   );
-  
+
   return $klarna;
 }

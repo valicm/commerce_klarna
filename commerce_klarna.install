@@ -14,11 +14,11 @@ function commerce_klarna_requirements($phase) {
   // Get the appropriate function for translating, to make sure this work during
   // a Drupal installation.
   $t = get_t();
-  
+
   $requirements['klarna_api'] = array(
     'title' => $t('Klarna API'),
   );
-  
+
   // Get the path to the Klarna API directory. Use Libraries API if it's
   // available.
   $klarna_path = function_exists('libraries_get_path') ? libraries_get_path('klarna') : '/sites/all/libraries/klarna';
