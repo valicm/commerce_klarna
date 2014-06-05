@@ -17,5 +17,11 @@ function commerce_klarna_rules_event_info() {
     'variables' => entity_rules_events_variables('commerce_order', t('Order', array(), array('context' => 'a drupal commerce order')), TRUE, TRUE),
   );
 
+  $events['commerce_klarna_purchase_failed'] = array(
+    'label' => t('After a purchase with klarna has failed'),
+    'group' => t('Commerce Klarna'),
+    'variables' => entity_rules_events_variables('commerce_order', t('Order', array(), array('context' => 'a drupal commerce order')), TRUE, TRUE),
+  );
+
   return $events;
 }

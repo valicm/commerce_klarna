@@ -637,6 +637,9 @@ function commerce_klarna_submit_form_submit($payment_method, $pane_form, $pane_v
     commerce_payment_transaction_save($transaction);
   }
   catch (Exception $error) {
+    // Notify rules that the purchase has failed.
+    rules_invoke_all('commerce_klarna_purchase_failed', $commerce_order);
+
     // The transaction failed.
     $transaction->status = COMMERCE_PAYMENT_STATUS_FAILURE;
     $message[] = t('The transaction failed failed during checkout. The user got notified about the error.');
