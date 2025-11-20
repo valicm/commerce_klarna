@@ -1,0 +1,14 @@
+{
+    "name": "drupal/commerce_klarna",
+    "type": "drupal-module",
+    "description": "Klarna integration for Drupal Commerce.",
+    "homepage": "https://www.drupal.org/project/commerce_klarna",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "drupal/commerce": "^2.4 || ^3"
+    },
+    "require-dev": {
+        "drupal/commerce_shipping": "^2"
+    },
+    "minimum-stability": "dev"
+}

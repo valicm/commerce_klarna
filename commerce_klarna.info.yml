@@ -1,0 +1,7 @@
+name: Commerce Klarna
+type: module
+description: Integrates Klarna with Drupal Commerce.
+package: Commerce (contrib)
+core_version_requirement: ^10 || ^11
+dependencies:
+  - commerce:commerce_payment

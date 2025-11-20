@@ -1,0 +1,12 @@
+sdk:
+  js:
+    https://x.klarnacdn.net/kp/lib/v1/api.js: { type: external }
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+
+payments:
+  js:
+    js/commerce_klarna.payments.js: {}
+  dependencies:
+    - commerce_klarna/sdk

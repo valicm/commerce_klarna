@@ -1,0 +1,8 @@
+name: Commerce Klarna Shipping
+type: module
+description: Integrates Commerce shipping with Klarna express checkout.
+package: Commerce (contrib)
+core_version_requirement: ^10 || ^11
+dependencies:
+  - commerce_shipping:commerce_shipping
+

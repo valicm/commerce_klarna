@@ -1,0 +1,7 @@
+services:
+  commerce_klarna_shipping.create:
+    class: Drupal\commerce_klarna_shipping\EventSubscriber\KlarnaExpressShipments
+    arguments: ['@commerce_shipping.order_manager', '@commerce_shipping.shipment_manager']
+    tags:
+      - { name: event_subscriber }
+

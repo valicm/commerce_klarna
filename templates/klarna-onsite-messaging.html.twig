@@ -1,0 +1,17 @@
+{#
+/**
+ * @file
+ * Order template for Klarna messaging.
+ *
+ * Available variables:
+ * - environment: The Klarna environment.
+ * - client_id: The Klarna client id.
+ * - locale: The Klarna locale.
+ * - locale: The amount.
+ *
+ * @ingroup themeable
+ */
+#}
+<script async data-environment="{{ environment }}" src="https://js.klarna.com/web-sdk/v1/klarna.js" data-client-id="{{ client_id }}"></script>
+<klarna-placement data-key="credit-promotion-badge" data-locale="{{ locale }}" data-purchase-amount="{{ amount }}"></klarna-placement>
+

@@ -1,0 +1,14 @@
+services:
+  commerce_klarna.manager:
+    class: Drupal\commerce_klarna\KlarnaManager
+    arguments: [ '@http_client', '@extension.list.module', '@commerce_price.minor_units_converter', '@event_dispatcher', '@language_manager', '@uuid', '@commerce_order.adjustment_transformer', '@commerce_price.rounder']
+  commerce_klarna.checkout_completion:
+    class: Drupal\commerce_klarna\EventSubscriber\CheckoutCompletionSubscriber
+    arguments: ['@entity_type.manager']
+    tags:
+      - { name: event_subscriber }
+  commerce_klarna.cancel_order:
+    class: Drupal\commerce_klarna\EventSubscriber\OrderCancelSubscriber
+    arguments: ['@entity_type.manager']
+    tags:
+      - { name: event_subscriber }

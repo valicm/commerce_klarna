@@ -1,0 +1,33 @@
+commerce_klarna.express_checkout.create:
+  path: '/commerce-klarna/express-checkout/{commerce_order}/{commerce_payment_gateway}'
+  defaults:
+    _controller: '\Drupal\commerce_klarna\Controller\KlarnaExpressCheckout::onCreate'
+  methods: [POST]
+  requirements:
+    _entity_access: 'commerce_order.update'
+    _module_dependencies: commerce_checkout
+    _format: 'json'
+  options:
+    no_cache: 'TRUE'
+    parameters:
+      commerce_order:
+        type: entity:commerce_order
+      commerce_payment_gateway:
+        type: entity:commerce_payment_gateway
+
+commerce_klarna.express_checkout.finalize:
+  path: '/commerce-klarna/finalize-checkout/{commerce_order}/{commerce_payment_method}'
+  defaults:
+    _controller: '\Drupal\commerce_klarna\Controller\KlarnaExpressCheckout::onFinalizeMultiStep'
+  methods: [POST]
+  requirements:
+    _entity_access: 'commerce_order.update'
+    _module_dependencies: commerce_checkout
+    _format: 'json'
+  options:
+    no_cache: 'TRUE'
+    parameters:
+      commerce_order:
+        type: entity:commerce_order
+      commerce_payment_gateway:
+        type: entity:commerce_payment_method
