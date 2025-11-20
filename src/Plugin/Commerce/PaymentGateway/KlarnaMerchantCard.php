@@ -10,7 +10,6 @@ use Drupal\commerce_payment\Entity\PaymentMethodInterface;
 use Drupal\commerce_payment\Exception\PaymentGatewayException;
 use Drupal\commerce_price\Price;
 use Drupal\Core\Form\FormStateInterface;
-use Drupal\Core\Url;
 
 /**
  * Provides the Klarna payments payment gateway.
@@ -91,7 +90,7 @@ class KlarnaMerchantCard extends KlarnaPaymentsBase implements KlarnaMerchantCar
 
     $form['mcs']['acquirer'] = [
       '#title' => $this->t('Merchants Acquirer'),
-      '#descriptipn' => $this->t('Credit card processor to use virtual cards. If you select, the virtual cards are going to be used by that payment gateway.'),
+      '#description' => $this->t('Credit card processor to use virtual cards. If you select, the virtual cards are going to be used by that payment gateway.'),
       '#type' => 'select',
       '#options' => $options,
       '#default_value' => $this->configuration['mcs']['acquirer'],
@@ -214,7 +213,7 @@ class KlarnaMerchantCard extends KlarnaPaymentsBase implements KlarnaMerchantCar
     }
     else {
       try {
-        $this->klarnaManager->cancelMerchandCardOrder($payment);
+        $this->klarnaManager->cancelMerchantCardOrder($payment);
       }
       catch (KlarnaException $e) {
         throw PaymentGatewayException::createForPayment($payment, $e->getKlarnaError());

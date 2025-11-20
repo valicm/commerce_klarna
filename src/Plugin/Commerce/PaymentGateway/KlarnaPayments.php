@@ -8,7 +8,6 @@ use Drupal\commerce_payment\Entity\PaymentInterface;
 use Drupal\commerce_payment\Entity\PaymentMethodInterface;
 use Drupal\commerce_payment\Exception\PaymentGatewayException;
 use Drupal\commerce_price\Price;
-use Symfony\Component\HttpFoundation\Request;
 
 /**
  * Provides the Klarna payments payment gateway.

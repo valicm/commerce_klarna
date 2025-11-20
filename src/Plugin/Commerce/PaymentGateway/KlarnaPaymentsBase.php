@@ -149,7 +149,7 @@ abstract class KlarnaPaymentsBase extends OnsitePaymentGatewayBase implements Kl
     $form['express_checkout'] = [
       '#type' => 'fieldset',
       '#title' => $this->t('Express checkout'),
-      '#description' => $this->t('If enabled, provides Klarna button on the cart. '),
+      '#description' => $this->t('If enabled, provides Klarna button on the cart.'),
       '#tree' => TRUE,
     ];
 

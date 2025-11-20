@@ -1,5 +1,10 @@
 <?php
 
+/**
+ * @file
+ * Contains hooks for Commerce Klarna.
+ */
+
 use Drupal\commerce_klarna\Exception\KlarnaException;
 use Drupal\commerce_klarna\KlarnaManagerInterface;
 use Drupal\commerce_klarna\Plugin\Commerce\PaymentGateway\KlarnaPaymentsInterface;
@@ -10,10 +15,15 @@ use Drupal\Core\Url;
 /**
  * Implements hook_theme().
  */
-function commerce_klarna_theme($existing, $type, $theme, $path) {
+function commerce_klarna_theme($existing, $type, $theme, $path): array {
   return [
     'klarna_onsite_messaging' => [
-      'variables' => ['client_id' => NULL, 'environment' => NULL, 'locale' => NULL, 'amount' => NULL,],
+      'variables' => [
+        'client_id' => NULL,
+        'environment' => NULL,
+        'locale' => NULL,
+        'amount' => NULL,
+      ],
     ],
   ];
 }
@@ -21,7 +31,7 @@ function commerce_klarna_theme($existing, $type, $theme, $path) {
 /**
  * Implements hook_form_BASE_FORM_ID_alter().
  */
-function commerce_klarna_form_commerce_checkout_flow_alter(&$form, FormStateInterface $form_state, $form_id) {
+function commerce_klarna_form_commerce_checkout_flow_alter(&$form, FormStateInterface $form_state, $form_id): void {
   $checkout_flow = $form_state->getFormObject();
   $order = $checkout_flow->getOrder();
 
@@ -61,7 +71,8 @@ function commerce_klarna_form_commerce_checkout_flow_alter(&$form, FormStateInte
           if (isset($session['session_id'])) {
             try {
               $klarna_manager->updatePaymentSession($order, $session['session_id'], $payment_gateway->getPlugin());
-            } catch (KlarnaException $e) {
+            }
+            catch (KlarnaException $e) {
               Drupal::logger('commerce_klarna')->error($e->getKlarnaMessage());
             }
           }
@@ -101,11 +112,10 @@ function commerce_klarna_form_commerce_checkout_flow_alter(&$form, FormStateInte
   }
 }
 
-
 /**
  * Implements hook_form_BASE_FORM_ID_alter().
  */
-function commerce_klarna_form_views_form_commerce_cart_form_default_alter(&$form, FormStateInterface $form_state, $form_id) {
+function commerce_klarna_form_views_form_commerce_cart_form_default_alter(&$form, FormStateInterface $form_state, $form_id): void {
   /** @var \Drupal\views\ViewExecutable $view */
   $view = reset($form_state->getBuildInfo()['args']);
   // Only add button if the cart form view has order items.
@@ -163,11 +173,10 @@ function commerce_klarna_form_views_form_commerce_cart_form_default_alter(&$form
   }
 }
 
-
 /**
  * Implements hook_form_BASE_FORM_ID_alter().
  */
-function commerce_klarna_form_commerce_order_item_add_to_cart_form_alter(&$form, FormStateInterface $form_state, $form_id) {
+function commerce_klarna_form_commerce_order_item_add_to_cart_form_alter(&$form, FormStateInterface $form_state, $form_id): void {
   /** @var \Drupal\commerce_order\Entity\OrderItemInterface $order_item */
   $order_item = $form_state->getFormObject()->getEntity();
 

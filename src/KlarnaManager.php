@@ -231,7 +231,7 @@ class KlarnaManager implements KlarnaManagerInterface {
   /**
    * {@inheritdoc}
    */
-  public function cancelMerchandCardOrder(PaymentInterface $payment): void {
+  public function cancelMerchantCardOrder(PaymentInterface $payment): void {
     $klarna_payments = $payment->getPaymentGateway()->getPlugin();
     assert($klarna_payments instanceof KlarnaMerchantCardInterface);
     $this->apiRequest(sprintf('/merchantcard/v3/orders/%s/cancel-request', $payment->getRemoteId()), $klarna_payments, [], 'POST');
@@ -759,7 +759,7 @@ class KlarnaManager implements KlarnaManagerInterface {
     return [
       '#theme' => 'klarna_onsite_messaging',
       '#locale' => $locale,
-      '#environemnt' => $klarna_payments->getMode() === 'test' ? 'playground' : 'production',
+      '#environment' => $klarna_payments->getMode() === 'test' ? 'playground' : 'production',
       '#client_id' => $klarna_payments->getClientToken(),
       '#amount' => $this->minorUnitsConverter->toMinorUnits($order->getTotalPrice()),
     ];

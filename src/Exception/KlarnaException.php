@@ -21,7 +21,7 @@ final class KlarnaException extends \Exception {
     string $message = '',
     int $code = 0,
     array $klarna_error_response = [],
-    \Throwable $previousException = NULL,
+    ?\Throwable $previousException = NULL,
   ) {
     parent::__construct($message, $code, $previousException);
     $this->klarnaErrorResponse = $klarna_error_response;

@@ -42,11 +42,22 @@
         }, 100);
       });
 
-      // Handles one-step checkout flow, and first step in multistep check.
+      // Create a markup for displaying errors.
+      function errorHandling(errorMessage) {
+        const error = document.createElement('div');
+        error.setAttribute('role', 'alert');
+        const message = document.createElement('div');
+        message.classList.add('payment-messages', 'payment-messages--error', 'messages', 'messages--error');
+        message.innerText = errorMessage;
+        error.append(message);
+        return error;
+      }
+
+      // Handles one-step checkout flow, and the first step in multistep check.
       function klarnaOneStep(Klarna, klarnaSettings) {
-        let checkoutForm = document.querySelector('.commerce-checkout-flow');
+        const checkoutForm = document.querySelector('.commerce-checkout-flow');
         if (klarnaSettings.cart === false && checkoutForm) {
-          let submit = checkoutForm.querySelector('.button--primary');
+          const submit = checkoutForm.querySelector('.button--primary');
           submit.setAttribute('disabled', 'disabled');
         }
 
@@ -133,10 +144,10 @@
             }
           );
 
-          // Endpoint is sent only when we are ony last step in a multistep checkout.
+          // Endpoint is sent only when we are one last step in a multistep checkout.
           if (klarnaSettings.endpoint) {
-            let checkoutForm = document.querySelector('.commerce-checkout-flow');
-            let submit = checkoutForm.querySelector('.button--primary');
+            const checkoutForm = document.querySelector('.commerce-checkout-flow');
+            const submit = checkoutForm.querySelector('.button--primary');
             submit.addEventListener(
               'click',
               (event) => {
@@ -158,24 +169,12 @@
                     })
                     .catch(error => {
                       checkoutForm.append(errorHandling(error));
-                      console.log(error);
                     });
                 });
-              }
+              },
             )
           }
         }
-      }
-
-      // Create markup for displaying errors.
-      function errorHandling(error_message) {
-        const error = document.createElement('div');
-        error.setAttribute('role', 'alert');
-        const message = document.createElement('div');
-        message.classList.add('payment-messages','payment-messages--error','messages','messages--error');
-        message.innerText = error_message;
-        error.append(message);
-        return error;
       }
     },
 
@@ -183,13 +182,12 @@
       if (trigger !== 'unload') {
         return;
       }
-      let checkoutForm = document.querySelector('.commerce-checkout-flow');
+      const checkoutForm = document.querySelector('.commerce-checkout-flow');
       if (!checkoutForm) {
         return;
       }
-      let submit = checkoutForm.querySelector('.button--primary');
+      const submit = checkoutForm.querySelector('.button--primary');
       submit.removeAttribute('disabled');
-    }
+    },
   };
-
 })(Drupal, drupalSettings, once, window.Klarna);
