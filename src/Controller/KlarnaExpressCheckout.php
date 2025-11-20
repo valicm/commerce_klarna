@@ -218,7 +218,11 @@ class KlarnaExpressCheckout extends ControllerBase {
     }
 
     $body = Json::decode($request->getContent());
-    $authorization_token = $body['authorization_token'];
+    $authorization_token = $body['authorization_token'] ?? NULL;
+
+    if (!$authorization_token) {
+      return new JsonResponse(['error' => 'Missing authorization token'], Response::HTTP_BAD_REQUEST);
+    }
 
     $commerce_payment_method->setRemoteId($authorization_token);
     $commerce_payment_method->save();

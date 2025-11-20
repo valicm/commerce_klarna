@@ -3,9 +3,7 @@
  * Defines behaviors for the Klarna payment method form.
  */
 
-(function (Drupal, drupalSettings, once, Klarna) {
-
-  'use strict';
+(function (Drupal, drupalSettings, Klarna) {
 
   /**
    * Attaches the commerceKlarna behavior.
@@ -21,26 +19,6 @@
       if (!drupalSettings.commerceKlarna) {
         return;
       }
-
-      once(`klarna-payments-init`, `#klarna-payments-container`).forEach(() => {
-        const waitForKlarnaSdk = setInterval(function () {
-          if (typeof Klarna !== 'undefined') {
-
-            const klarnaSettings = drupalSettings.commerceKlarna;
-
-            const klarna_checkout = drupalSettings.commerceKlarna.checkout;
-
-            if (klarna_checkout === 'one-step') {
-              klarnaOneStep(Klarna, klarnaSettings)
-            }
-            else {
-              klarnaMultistep(Klarna, klarnaSettings)
-            }
-
-            clearInterval(waitForKlarnaSdk);
-          }
-        }, 100);
-      });
 
       // Create a markup for displaying errors.
       function errorHandling(errorMessage) {
@@ -74,7 +52,7 @@
                 auto_finalize: klarnaSettings.auto_finalize,
                 collect_shipping_address: klarnaSettings.collect_shipping_address,
               }, klarnaSettings.orderPayload, (result) => {
-                // If user close Klarna popup, do nothing.
+                // If user closes Klarna popup, do nothing.
                 if (result.approved === false) {
                   return;
                 }
@@ -153,7 +131,6 @@
               (event) => {
                 event.preventDefault();
                 Klarna.Payments.finalize({}, klarnaSettings.orderPayload, function (result) {
-                  console.log(result);
                   fetch(klarnaSettings.endpoint, {
                     method: 'POST',
                     headers: {
@@ -164,11 +141,23 @@
                     }),
                   })
                     .then((response) => response.json())
-                    .then(() => {
-                      checkoutForm.submit();
+                    .then((r) => {
+                      if (result.error) {
+                        let error_message = [];
+                        Object.keys(result.error).forEach(key => {
+                          error_message.push(`${key}: ${result.error[key]}`);
+                        });
+                        checkoutForm.prepend(errorHandling(error_message.join('\n')));
+                      }
+                      else if (r.error){
+                        checkoutForm.prepend(errorHandling(r.error))
+                      }
+                      else {
+                        checkoutForm.submit();
+                      }
                     })
                     .catch(error => {
-                      checkoutForm.append(errorHandling(error));
+                      checkoutForm.prepend(errorHandling(error));
                     });
                 });
               },
@@ -176,6 +165,34 @@
           }
         }
       }
+
+      const container = document.getElementById('klarna-payments-container');
+      if (!container) {
+        return;
+      }
+
+      if (container.classList.contains('klarna-payments-init')) {
+        return;
+      }
+      container.classList.add('klarna-payments-init');
+
+      const waitForKlarnaSdk = setInterval(function () {
+        if (typeof Klarna !== 'undefined') {
+
+          const klarnaSettings = drupalSettings.commerceKlarna;
+
+          const klarnaCheckout = drupalSettings.commerceKlarna.checkout;
+
+          if (klarnaCheckout === 'one-step') {
+            klarnaOneStep(Klarna, klarnaSettings)
+          }
+          else {
+            klarnaMultistep(Klarna, klarnaSettings)
+          }
+
+          clearInterval(waitForKlarnaSdk);
+        }
+      }, 100);
     },
 
     detach: function (context, settings, trigger) {
@@ -190,4 +207,4 @@
       submit.removeAttribute('disabled');
     },
   };
-})(Drupal, drupalSettings, once, window.Klarna);
+})(Drupal, drupalSettings, window.Klarna);

@@ -16,7 +16,7 @@ class KlarnaShipmentsEvent extends EventBase {
   /**
    * List of shipments.
    */
-  protected array $shipments;
+  protected array $shipments = [];
 
   /**
    * Constructs a new KlarnaShipmentsEvent object.

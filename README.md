@@ -49,6 +49,8 @@ payment gateway configuration screen to define a payment gateway configuration.
 This will require providing depending on which integration you use API key, username, client token
 and configuring the mode (Live vs. Test).
 
+Note: It's important that you select a proper Klarna region for your account.
+
 ## Klarna Payments configuration
 Enter your Klarna account credentials and select the integration mode. Configure on-site messaging,
 express checkout and style options.
@@ -58,6 +60,16 @@ This option is only available to you for use if Klarna enabled Merchant Card Ser
 It allows you to use Klarna-issued cards for payments.
 The integration is done to the point where you can make the final implementation based on your specific needs.
 Please consult with Klarna support for more information.
+
+## Express checkout and collecting shipping address
+If you want to enable express checkout on the cart page, you must enable under Klarna Payments gateway
+configuration the option "Enable express checkout."
+
+If you want to collect shipping address on the cart page, you must enable under Klarna Payments gateway
+configuration the option "Collect shipping information through Klarna."
+And enable the submodule `commerce_klarna_shipping`.
+
+Without a submodule being enabled, the checkout will fail.
 
 CUSTOMIZATION
 -------------

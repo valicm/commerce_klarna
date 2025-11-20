@@ -48,9 +48,7 @@ class KlarnaManager implements KlarnaManagerInterface {
       $this->updatePaymentSession($order, $session['session_id'], $klarna_payments);
       return $session;
     }
-    else {
-      return $this->createPaymentSession($order, $klarna_payments);
-    }
+    return $this->createPaymentSession($order, $klarna_payments);
   }
 
   /**
